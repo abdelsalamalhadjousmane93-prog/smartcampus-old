@@ -47,3 +47,8 @@ build/
 
 # Docker
 *.pid
+
+# Cobfig terraform
+Set-Location ..\..
+Add-Content .gitignore "`n**/.terraform/`n*.tfstate`n*.tfstate.*`ntfplan*`n*.tfplan`n*.tfvars`n*.tfvars.json`ncrash.log"
+git status --short
