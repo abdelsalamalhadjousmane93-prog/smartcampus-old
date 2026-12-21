@@ -10,7 +10,7 @@ pipeline {
                 dir('frontend') {
                     sh 'npm ci'
                     sh 'npm run lint'
-                    sh 'npm run test----run'
+                    sh 'npm run test -- --run'
                     sh 'npm run build'
                 }
             }
@@ -18,8 +18,8 @@ pipeline {
     }
     post {
         success {
-            archiveArtifacts artifacts: 'backend/target/*.jar, frontend/dist/**', fingerprint:
-                true
+            archiveArtifacts artifacts: 'backend/target/*.jar, frontend/dist/**', fingerprint: true
         }
     }
 }
+
