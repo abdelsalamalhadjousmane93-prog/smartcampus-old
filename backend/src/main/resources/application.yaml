@@ -7,9 +7,9 @@ spring:
   application:
     name: smartcampus-backend
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5433/smartcampus}
-    username: ${DB_USER:smartcampus}
-    password: ${DB_PASSWORD:smartcampus_pwd}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/smartcampus}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:admin123}
   jpa:
     open-in-view: false
     hibernate:
