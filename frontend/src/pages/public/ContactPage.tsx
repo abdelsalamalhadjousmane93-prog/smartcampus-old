@@ -1,9 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Mail, MapPin, Send } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
+import classroom from '../../assets/campus-classroom.webp'
 import { PageHero } from '../../components/sections/PageHero'
+import { SectionHeading } from '../../components/ui/SectionHeading'
+import { LoadingState } from '../../components/ui/StateMessages'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { TextAreaField } from '../../components/ui/TextAreaField'
@@ -13,6 +16,9 @@ import { usePageTitle } from '../../hooks/usePageTitle'
 import type { TranslationKey } from '../../i18n/en'
 import { useI18n } from '../../i18n/useI18n'
 import { EMAIL_PATTERN } from '../../lib/validation'
+
+// Leaflet is only downloaded when the contact page is opened.
+const CampusMap = lazy(() => import('../../components/sections/CampusMap'))
 
 const schema = z.object({
   name: z.string().trim().min(1, 'validation.required').max(100, 'validation.tooLong'),
@@ -72,6 +78,15 @@ export default function ContactPage() {
               </div>
             </li>
           </ul>
+          <img
+            src={classroom}
+            alt={t('life.classroom.alt')}
+            width={1400}
+            height={583}
+            loading="lazy"
+            decoding="async"
+            className="mt-10 aspect-[4/3] w-full rounded-3xl object-cover object-center shadow-card"
+          />
         </div>
 
         <form onSubmit={onSubmit} noValidate className="space-y-5 rounded-2xl border-t-4 border-primary-600 bg-white p-6 shadow-card sm:p-8">
@@ -108,6 +123,17 @@ export default function ContactPage() {
             {t('contact.form.submit')}
           </Button>
         </form>
+      </section>
+
+      <section aria-labelledby="map-title" className="bg-navy-50 py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading id="map-title" title={t('map.title')} subtitle={t('map.subtitle')} />
+          <div className="mt-12">
+            <Suspense fallback={<LoadingState />}>
+              <CampusMap />
+            </Suspense>
+          </div>
+        </div>
       </section>
     </>
   )

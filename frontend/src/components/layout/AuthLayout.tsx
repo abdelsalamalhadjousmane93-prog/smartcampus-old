@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react'
+import walkway from '../../assets/campus-walkway.webp'
 import type { ReactNode } from 'react'
 import { useI18n } from '../../i18n/useI18n'
 
@@ -18,6 +19,8 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
     <section className="bg-gradient-to-b from-navy-50 to-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:items-stretch lg:px-8 lg:py-16">
         <aside className="relative hidden overflow-hidden rounded-3xl bg-gradient-to-br from-navy-900 via-navy-800 to-primary-700 p-10 text-white shadow-card lg:flex lg:flex-col lg:justify-center">
+          <img src={walkway} alt="" aria-hidden="true" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-25" />
+          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-navy-900/90 via-navy-800/85 to-primary-700/80" />
           <div aria-hidden="true" className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-primary-400/20" />
           <div aria-hidden="true" className="absolute -bottom-20 -left-12 h-64 w-64 rounded-full bg-gold-400/15" />
           <div className="relative">

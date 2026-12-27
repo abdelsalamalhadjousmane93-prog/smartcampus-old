@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react'
+import walkway from '../../assets/campus-walkway.webp'
 import { useI18n } from '../../i18n/useI18n'
 import { LinkButton } from '../ui/LinkButton'
 import { BookingPreview } from './BookingPreview'
@@ -42,8 +43,20 @@ export function HeroSection() {
           </ul>
         </div>
 
-        <div className="pb-8 pt-4 lg:pl-8">
-          <BookingPreview />
+        <div className="relative pb-6 lg:pb-14 lg:pl-4">
+          <div aria-hidden="true" className="absolute -right-3 -top-3 hidden h-full w-full rounded-[2rem] border-4 border-primary-200 lg:block" />
+          <img
+            src={walkway}
+            alt={t('home.hero.photo.alt')}
+            width={1110}
+            height={740}
+            fetchPriority="high"
+            decoding="async"
+            className="relative aspect-[4/3] w-full rounded-[2rem] object-cover shadow-card"
+          />
+          <div className="relative -mt-12 px-3 sm:px-8 lg:absolute lg:-bottom-2 lg:-left-6 lg:mt-0 lg:w-[19rem] lg:scale-[0.82] lg:px-0 lg:origin-bottom-left">
+            <BookingPreview />
+          </div>
         </div>
       </div>
     </section>

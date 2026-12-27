@@ -1,5 +1,7 @@
 import { Lightbulb, ShieldCheck, Sparkles } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import graduation from '../../assets/campus-graduation.jpg'
+import library from '../../assets/campus-library.jpg'
 import { CtaSection } from '../../components/sections/CtaSection'
 import { HowItWorksSection } from '../../components/sections/HowItWorksSection'
 import { PageHero } from '../../components/sections/PageHero'
@@ -36,15 +38,27 @@ export default function AboutPage() {
               <p>{t('about.story.p3')}</p>
             </div>
           </div>
-          <div aria-hidden="true" className="relative mx-auto hidden w-full max-w-md lg:block">
-            <div className="absolute -right-4 -top-4 h-full w-full rounded-3xl border-4 border-primary-200" />
-            <div className="relative grid aspect-[4/3] place-items-center rounded-3xl bg-gradient-to-br from-navy-900 to-primary-700 p-10 text-white shadow-card">
-              <div className="text-center">
-                <p className="font-heading text-6xl font-bold text-gold-400">2026</p>
-                <p className="mt-2 font-heading text-lg">ENSA Khouribga</p>
-                <p className="text-sm text-slate-200">DevOps</p>
-              </div>
-            </div>
+          <div className="relative mx-auto w-full max-w-md pb-10 pr-10">
+            <div aria-hidden="true" className="absolute -right-2 top-6 h-full w-full rounded-3xl border-4 border-primary-200" />
+            <img
+              src={graduation}
+              alt={t('about.photo1.alt')}
+              width={331}
+              height={220}
+              loading="lazy"
+              className="relative aspect-[3/2] w-[88%] rounded-3xl object-cover shadow-card"
+            />
+            <img
+              src={library}
+              alt={t('about.photo2.alt')}
+              width={367}
+              height={220}
+              loading="lazy"
+              className="absolute bottom-0 right-0 aspect-[3/2] w-[58%] rounded-2xl border-4 border-white object-cover shadow-card"
+            />
+            <p className="absolute -left-3 top-4 rounded-xl bg-navy-900 px-4 py-2 font-heading text-sm font-semibold text-white shadow-card">
+              <span className="text-gold-400">2026</span> - ENSA Khouribga
+            </p>
           </div>
         </div>
       </section>
