@@ -56,10 +56,11 @@ public class BookingController {
             @RequestParam(name = "roomId", required = false) Long roomId,
             @RequestParam(name = "from", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(name = "to", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @RequestParam(name = "scope", required = false) BookingScope scope,
             @RequestParam(name = "page", defaultValue = "0") int page,
             @RequestParam(name = "size", defaultValue = "10") int size,
             @AuthenticationPrincipal Jwt jwt) {
-        return queryService.myBookings(jwt.getSubject(), new BookingFilter(status, roomId, from, to), page, size);
+        return queryService.myBookings(jwt.getSubject(), new BookingFilter(status, roomId, from, to, scope), page, size);
     }
 
     @PatchMapping("/{id}/cancel")

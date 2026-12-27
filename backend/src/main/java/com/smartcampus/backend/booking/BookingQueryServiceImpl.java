@@ -54,7 +54,7 @@ public class BookingQueryServiceImpl implements BookingQueryService {
         Instant to = filter.to() == null ? null : campusTime.endOfDay(filter.to());
 
         BookingSearchDao.SearchResult result = searchDao.findForUser(
-                user.getId(), filter.status(), filter.roomId(), from, to, safePage, safeSize);
+                user.getId(), filter.status(), filter.roomId(), from, to, filter.scope(), campusTime.now(), safePage, safeSize);
         List<BookingResponse> content = result.bookings().stream().map(BookingResponse::from).toList();
         return PageResponse.of(content, safePage, safeSize, result.total());
     }

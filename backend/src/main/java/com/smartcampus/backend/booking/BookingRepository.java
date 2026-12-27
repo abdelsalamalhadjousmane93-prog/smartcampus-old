@@ -23,6 +23,9 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     List<Booking> findByUserIdAndStatusAndEndTimeAfterOrderByStartTime(
             Long userId, BookingStatus status, Instant after);
 
+    List<Booking> findByUserIdAndStatusAndStartTimeGreaterThanEqualAndStartTimeLessThan(
+            Long userId, BookingStatus status, Instant from, Instant to);
+
     long countByUserIdAndStatusAndStartTimeAfter(Long userId, BookingStatus status, Instant after);
 
     long countByRoomIdAndStatusAndEndTimeAfter(Long roomId, BookingStatus status, Instant after);

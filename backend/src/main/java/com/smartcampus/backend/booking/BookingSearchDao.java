@@ -28,15 +28,15 @@ public class BookingSearchDao {
      * @param to   exclusive upper bound on the start time, or null
      */
     public SearchResult findForUser(Long userId, BookingStatus status, Long roomId, Instant from, Instant to,
-                                    int page, int size) {
+                                    BookingScope scope, Instant now, int page, int size) {
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
 
         CriteriaQuery<Booking> select = cb.createQuery(Booking.class);
         Root<Booking> root = select.from(Booking.class);
         root.fetch("room", JoinType.INNER);
         select.select(root)
-                .where(predicates(cb, root, userId, status, roomId, from, to).toArray(new Predicate[0]))
-                .orderBy(cb.desc(root.get("startTime")));
+                .where(predicates(cb, root, userId, status, roomId, from, to, scope, now).toArray(new Predicate[0]))
+                .orderBy(scope == BookingScope.UPCOMING ? cb.asc(root.get("startTime")) : cb.desc(root.get("startTime")));
         TypedQuery<Booking> query = entityManager.createQuery(select);
         query.setFirstResult(page * size);
         query.setMaxResults(size);
@@ -45,14 +45,14 @@ public class BookingSearchDao {
         CriteriaQuery<Long> count = cb.createQuery(Long.class);
         Root<Booking> countRoot = count.from(Booking.class);
         count.select(cb.count(countRoot))
-                .where(predicates(cb, countRoot, userId, status, roomId, from, to).toArray(new Predicate[0]));
+                .where(predicates(cb, countRoot, userId, status, roomId, from, to, scope, now).toArray(new Predicate[0]));
         long total = entityManager.createQuery(count).getSingleResult();
 
         return new SearchResult(bookings, total);
     }
 
     private List<Predicate> predicates(CriteriaBuilder cb, Root<Booking> root, Long userId, BookingStatus status,
-                                       Long roomId, Instant from, Instant to) {
+                                       Long roomId, Instant from, Instant to, BookingScope scope, Instant now) {
         List<Predicate> predicates = new ArrayList<>();
         predicates.add(cb.equal(root.get("user").get("id"), userId));
         if (status != null) {
@@ -66,6 +66,14 @@ public class BookingSearchDao {
         }
         if (to != null) {
             predicates.add(cb.lessThan(root.<Instant>get("startTime"), to));
+        }
+        if (scope == BookingScope.UPCOMING) {
+            predicates.add(cb.equal(root.get("status"), BookingStatus.CONFIRMED));
+            predicates.add(cb.greaterThan(root.<Instant>get("endTime"), now));
+        } else if (scope == BookingScope.PAST) {
+            predicates.add(cb.or(
+                    cb.equal(root.get("status"), BookingStatus.CANCELLED),
+                    cb.lessThanOrEqualTo(root.<Instant>get("endTime"), now)));
         }
         return predicates;
     }

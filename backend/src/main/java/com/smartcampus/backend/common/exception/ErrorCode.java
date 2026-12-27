@@ -2,10 +2,6 @@ package com.smartcampus.backend.common.exception;
 
 import org.springframework.http.HttpStatus;
 
-/**
- * Stable, machine-readable error codes returned by the API.
- * The frontend maps each code to a localized message.
- */
 public enum ErrorCode {
 
     VALIDATION_ERROR(HttpStatus.BAD_REQUEST, "Request validation failed"),
