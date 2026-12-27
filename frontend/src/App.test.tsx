@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import App from './App'
+import { signInAs } from './test/fixtures'
 import { renderWithProviders } from './test/renderWithProviders'
 
 describe('public site', () => {
@@ -33,5 +34,20 @@ describe('public site', () => {
   it('redirects a visitor away from the private area', () => {
     renderWithProviders(<App />, { route: '/app' })
     expect(screen.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeInTheDocument()
+  })
+})
+
+describe('staff space routing', () => {
+  it('shows the staff quick actions on the dashboard', async () => {
+    signInAs('STAFF')
+    renderWithProviders(<App />, { route: '/app' })
+    expect(await screen.findByRole('heading', { name: 'Quick actions' })).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: /Weekly schedule/ }).length).toBeGreaterThan(0)
+  })
+
+  it('keeps students out of the staff pages', async () => {
+    signInAs('STUDENT')
+    renderWithProviders(<App />, { route: '/app/staff/rooms' })
+    expect(await screen.findByRole('heading', { level: 1, name: /Welcome/ })).toBeInTheDocument()
   })
 })

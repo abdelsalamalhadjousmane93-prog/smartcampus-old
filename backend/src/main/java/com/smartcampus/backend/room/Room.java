@@ -11,6 +11,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.BatchSize;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -45,6 +46,7 @@ public class Room {
     private boolean active = true;
 
     @ManyToMany
+    @BatchSize(size = 50)
     @JoinTable(
             name = "room_equipment",
             joinColumns = @JoinColumn(name = "room_id"),
@@ -98,6 +100,21 @@ public class Room {
 
     public void setActive(boolean active) {
         this.active = active;
+    }
+
+    /** Replaces every editable attribute (used by the administration space). */
+    public void update(String name, String building, int floor, int capacity, RoomType type, String description) {
+        this.name = name;
+        this.building = building;
+        this.floor = floor;
+        this.capacity = capacity;
+        this.type = type;
+        this.description = description;
+    }
+
+    public void replaceEquipment(Set<Equipment> newEquipment) {
+        this.equipment.clear();
+        this.equipment.addAll(newEquipment);
     }
 
     public Set<Equipment> getEquipment() {
