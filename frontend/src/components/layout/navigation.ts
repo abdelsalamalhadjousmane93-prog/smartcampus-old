@@ -13,12 +13,12 @@ export interface NavItem {
 
 const common: NavItem[] = [{ to: '/app', labelKey: 'app.nav.dashboard', icon: LayoutDashboard }]
 
-/**
- * Sidebar entries per role. Each new space adds its pages here
- * (rooms, bookings, schedule, administration...).
- */
+
 const byRole: Record<Role, NavItem[]> = {
-  STUDENT: [],
+  STUDENT: [
+    { to: '/app/student/rooms', labelKey: 'app.nav.student.rooms', descriptionKey: 'app.nav.student.rooms.text', icon: DoorOpen },
+    { to: '/app/student/bookings', labelKey: 'app.nav.bookings', descriptionKey: 'app.nav.student.bookings.text', icon: ListChecks },
+  ],
   STAFF: [
     { to: '/app/staff/rooms', labelKey: 'app.nav.rooms', descriptionKey: 'app.nav.rooms.text', icon: DoorOpen },
     { to: '/app/staff/book', labelKey: 'app.nav.book', descriptionKey: 'app.nav.book.text', icon: CalendarPlus },

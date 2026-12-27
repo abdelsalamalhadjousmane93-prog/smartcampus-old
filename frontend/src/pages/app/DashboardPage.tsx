@@ -9,6 +9,7 @@ import type { TranslationKey } from '../../i18n/en'
 import { useI18n } from '../../i18n/useI18n'
 
 const AdminDashboardPage = lazy(() => import('../admin/AdminDashboardPage'))
+const StudentDashboardPage = lazy(() => import('../student/StudentDashboardPage'))
 
 export default function DashboardPage() {
   const { user: current } = useAuth()
@@ -16,6 +17,13 @@ export default function DashboardPage() {
     return (
       <Suspense fallback={<LoadingState />}>
         <AdminDashboardPage />
+      </Suspense>
+    )
+  }
+  if (current?.role === 'STUDENT') {
+    return (
+      <Suspense fallback={<LoadingState />}>
+        <StudentDashboardPage />
       </Suspense>
     )
   }

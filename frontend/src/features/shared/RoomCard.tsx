@@ -1,4 +1,4 @@
-import { Building2, CalendarPlus, Layers, Users } from 'lucide-react'
+import { Building2, CalendarPlus, CalendarSearch, Layers, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Badge } from '../../components/ui/Badge'
 import { buttonStyles } from '../../components/ui/buttonStyles'
@@ -9,11 +9,16 @@ import type { Room } from '../../types/booking'
 interface RoomCardProps {
   room: Room
   /** Route of the booking form; the room id is appended as a query parameter. */
-  bookingPath: string
+  bookingPath?: string
+  /** Base route of the room detail page (the room id is appended); takes precedence over `bookingPath`. */
+  detailPath?: string
+  /** False when the user's role cannot book this room: the card then only offers its availability. */
+  bookable?: boolean
 }
 
-export function RoomCard({ room, bookingPath }: RoomCardProps) {
+export function RoomCard({ room, bookingPath = '', detailPath, bookable = true }: RoomCardProps) {
   const { t } = useI18n()
+  const href = detailPath ? `${detailPath}/${room.id}` : `${bookingPath}?roomId=${room.id}`
   return (
     <article className="flex h-full flex-col rounded-2xl border border-slate-100 bg-white p-6 shadow-soft transition-shadow hover:shadow-card">
       <div className="flex items-start justify-between gap-3">
@@ -54,9 +59,10 @@ export function RoomCard({ room, bookingPath }: RoomCardProps) {
       )}
 
       <div className="mt-auto pt-6">
-        <Link to={`${bookingPath}?roomId=${room.id}`} className={buttonStyles('primary', 'sm', 'w-full')}>
-          <CalendarPlus className="h-4 w-4" aria-hidden="true" />
-          {t('rooms.book')}
+        {!bookable && <p className="mb-3 text-xs font-medium text-navy-700">{t('rooms.restricted')}</p>}
+        <Link to={href} className={buttonStyles(bookable ? 'primary' : 'outline', 'sm', 'w-full')}>
+          {bookable ? <CalendarPlus className="h-4 w-4" aria-hidden="true" /> : <CalendarSearch className="h-4 w-4" aria-hidden="true" />}
+          {bookable ? t('rooms.book') : t('rooms.viewAvailability')}
         </Link>
       </div>
     </article>

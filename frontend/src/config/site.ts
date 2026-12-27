@@ -1,11 +1,10 @@
-/** Static information about the platform. Update the contact details before going to production. */
 export const site = {
   name: 'SmartCampus',
   institution: 'ENSA Khouribga',
   university: 'Sultan Moulay Slimane University',
   address: 'ENSA Khouribga, Sultan Moulay Slimane University, Khouribga, Morocco',
   // Placeholder address (reserved example domain): replace with the real contact mailbox.
-  contactEmail: 'contact@smartcampus.example.com',
+  contactEmail: 'contact@smartcampus.com',
   institutionalEmailDomain: 'usms.ac.ma',
   lastPolicyUpdate: '2026-12-15',
 } as const

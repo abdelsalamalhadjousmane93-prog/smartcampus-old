@@ -10,9 +10,11 @@ import type { Booking } from '../../types/booking'
 interface BookingsTableProps {
   bookings: Booking[]
   onCancel: (booking: Booking) => void
+  /** Minutes before the start after which a booking can no longer be cancelled (0 = until it starts). */
+  cancelDeadlineMinutes?: number
 }
 
-export function BookingsTable({ bookings, onCancel }: BookingsTableProps) {
+export function BookingsTable({ bookings, onCancel, cancelDeadlineMinutes = 0 }: BookingsTableProps) {
   const { t, language } = useI18n()
   // Evaluated once per mount: the backend re-checks the cancellation deadline anyway.
   const [now] = useState(() => Date.now())
@@ -33,7 +35,7 @@ export function BookingsTable({ bookings, onCancel }: BookingsTableProps) {
           </thead>
           <tbody className="divide-y divide-slate-100">
             {bookings.map((booking) => {
-              const cancellable = booking.status === 'CONFIRMED' && new Date(booking.startTime).getTime() > now
+              const cancellable = booking.status === 'CONFIRMED' && new Date(booking.startTime).getTime() - cancelDeadlineMinutes * 60_000 > now
               return (
                 <tr key={booking.id} className="hover:bg-primary-50/40">
                   <td className="px-5 py-4">
@@ -75,7 +77,7 @@ export function BookingsTable({ bookings, onCancel }: BookingsTableProps) {
 
       <ul className="space-y-3 md:hidden">
         {bookings.map((booking) => {
-          const cancellable = booking.status === 'CONFIRMED' && new Date(booking.startTime).getTime() > now
+          const cancellable = booking.status === 'CONFIRMED' && new Date(booking.startTime).getTime() - cancelDeadlineMinutes * 60_000 > now
           return (
             <li key={booking.id} className="rounded-2xl bg-white p-5 shadow-soft">
               <div className="flex items-start justify-between gap-3">

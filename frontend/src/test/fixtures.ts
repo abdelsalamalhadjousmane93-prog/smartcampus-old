@@ -121,3 +121,37 @@ export function makeAdminBooking(overrides: Partial<import('../types/admin').Adm
     ...overrides,
   }
 }
+
+// ---- student space fixtures
+export function makeSummary(overrides: Partial<import('../types/me').MySummary> = {}): import('../types/me').MySummary {
+  return {
+    role: 'STUDENT',
+    upcomingBookings: 1,
+    maxActiveBookings: 3,
+    remainingBookings: 2,
+    nextBookings: [makeBooking({ id: 11, roomName: 'Study Room 1', purpose: 'Revision' })],
+    bookingsThisMonth: 4,
+    hoursThisMonth: 7.5,
+    rules: {
+      allowedTypes: ['STUDY_ROOM', 'LAB'],
+      minDurationMinutes: 30,
+      maxDurationMinutes: 120,
+      opensAt: '08:00',
+      closesAt: '20:00',
+      maxAdvanceDays: 14,
+      cancelDeadlineHours: 1,
+    },
+    ...overrides,
+  }
+}
+
+export function makeFreeRoom(overrides: Partial<import('../types/me').FreeRoom> = {}): import('../types/me').FreeRoom {
+  const until = new Date()
+  until.setHours(until.getHours() + 3)
+  return {
+    room: makeRoom({ id: 5, name: 'Study Room 1', type: 'STUDY_ROOM', capacity: 8, equipment: [] }),
+    freeUntil: until.toISOString(),
+    freeMinutes: 180,
+    ...overrides,
+  }
+}

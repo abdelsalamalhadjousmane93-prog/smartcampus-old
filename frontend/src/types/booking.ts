@@ -101,7 +101,10 @@ export interface ScheduleEntry {
   mine: boolean
 }
 
+export type BookingScope = 'UPCOMING' | 'PAST'
+
 export interface BookingFilters {
+  scope?: BookingScope
   status?: BookingStatus
   roomId?: number
   from?: string

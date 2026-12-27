@@ -20,6 +20,7 @@ export async function createRecurringBooking(payload: RecurringBookingPayload): 
 
 export async function fetchMyBookings(filters: BookingFilters = {}): Promise<PageResponse<Booking>> {
   const params: Record<string, string | number> = { page: filters.page ?? 0, size: filters.size ?? 10 }
+  if (filters.scope) params.scope = filters.scope
   if (filters.status) params.status = filters.status
   if (filters.roomId) params.roomId = filters.roomId
   if (filters.from) params.from = filters.from

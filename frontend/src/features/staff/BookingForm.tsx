@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { CalendarCheck2 } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Link } from 'react-router-dom'
 import { z } from 'zod'
@@ -15,21 +15,25 @@ import { TextField } from '../../components/ui/TextField'
 import type { TranslationKey } from '../../i18n/en'
 import { useI18n } from '../../i18n/useI18n'
 import { apiMessageKey } from '../../lib/apiMessage'
+import { formatDuration } from '../../lib/format'
 import { addDays, formatDate, formatTime, minutesBetween, toDateInput, toInstant } from '../../lib/dates'
 import type { Booking, RecurringBookingResult, Room } from '../../types/booking'
 import { AvailabilityPanel } from './AvailabilityPanel'
+import { MAX_BOOKING_MINUTES, MAX_WEEKS, STAFF_FORM_RULES } from './bookingFormRules'
+import type { BookingFormRules } from './bookingFormRules'
 
-export const MAX_BOOKING_MINUTES = 240
-export const MIN_BOOKING_MINUTES = 30
-export const MAX_WEEKS = 8
 
-const schema = z
+
+const buildSchema = (rules: BookingFormRules) =>
+  z
   .object({
     roomId: z.string().min(1, 'validation.roomRequired'),
     date: z.string().min(1, 'validation.required'),
     startTime: z.string().min(1, 'validation.required'),
     endTime: z.string().min(1, 'validation.required'),
-    purpose: z.string().trim().min(1, 'validation.required').max(255, 'validation.tooLong'),
+    purpose: rules.purposeRequired
+      ? z.string().trim().min(1, 'validation.required').max(255, 'validation.tooLong')
+      : z.string().trim().max(255, 'validation.tooLong'),
     repeat: z.boolean(),
     weeks: z.string(),
   })
@@ -41,10 +45,14 @@ const schema = z
       const minutes = minutesBetween(values.startTime, values.endTime)
       if (minutes <= 0) {
         ctx.addIssue({ code: 'custom', path: ['endTime'], message: 'validation.endAfterStart' })
-      } else if (minutes < MIN_BOOKING_MINUTES) {
+      } else if (minutes < rules.minMinutes) {
         ctx.addIssue({ code: 'custom', path: ['endTime'], message: 'validation.minMinutes' })
-      } else if (minutes > MAX_BOOKING_MINUTES) {
-        ctx.addIssue({ code: 'custom', path: ['endTime'], message: 'validation.maxHours' })
+      } else if (minutes > rules.maxMinutes) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['endTime'],
+          message: rules.maxMinutes === MAX_BOOKING_MINUTES ? 'validation.maxHours' : 'validation.maxDuration',
+        })
       }
     }
     if (values.repeat) {
@@ -55,17 +63,36 @@ const schema = z
     }
   })
 
-type BookingFormValues = z.infer<typeof schema>
+type BookingFormValues = z.infer<ReturnType<typeof buildSchema>>
 
 type Outcome = { kind: 'single'; booking: Booking } | { kind: 'series'; result: RecurringBookingResult }
 
 interface BookingFormProps {
   rooms: Room[]
   initialRoomId?: number
+  rules?: BookingFormRules
+  /** Hides the room selector (the room is imposed by the page). */
+  lockRoom?: boolean
+  /** Date preselected in the form (yyyy-MM-dd). */
+  initialDate?: string
+  /** Times preselected in the form (HH:mm). */
+  initialTimes?: { start: string; end: string }
+  /** Where the confirmation screen sends the user. */
+  bookingsPath?: string
 }
 
-export function BookingForm({ rooms, initialRoomId }: BookingFormProps) {
+export function BookingForm({
+  rooms,
+  initialRoomId,
+  rules = STAFF_FORM_RULES,
+  lockRoom = false,
+  initialDate,
+  initialTimes,
+  bookingsPath = '/app/staff/bookings',
+}: BookingFormProps) {
   const { t, language } = useI18n()
+  const schema = useMemo(() => buildSchema(rules), [rules])
+  const maxLabel = formatDuration(rules.maxMinutes)
   const queryClient = useQueryClient()
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const [formError, setFormError] = useState<TranslationKey | null>(null)
@@ -81,9 +108,9 @@ export function BookingForm({ rooms, initialRoomId }: BookingFormProps) {
     resolver: zodResolver(schema),
     defaultValues: {
       roomId: initialRoomId ? String(initialRoomId) : '',
-      date: toDateInput(addDays(new Date(), 1)),
-      startTime: '10:00',
-      endTime: '12:00',
+      date: initialDate ?? toDateInput(addDays(new Date(), 1)),
+      startTime: initialTimes?.start ?? '10:00',
+      endTime: initialTimes?.end ?? '12:00',
       purpose: '',
       repeat: false,
       weeks: '4',
@@ -103,7 +130,7 @@ export function BookingForm({ rooms, initialRoomId }: BookingFormProps) {
         endTime: toInstant(values.date, values.endTime),
         purpose: values.purpose.trim(),
       }
-      if (values.repeat) {
+      if (rules.allowRecurring && values.repeat) {
         return { kind: 'series', result: await createRecurringBooking({ ...payload, weeks: Number(values.weeks) }) }
       }
       return { kind: 'single', booking: await createBooking(payload) }
@@ -157,7 +184,7 @@ export function BookingForm({ rooms, initialRoomId }: BookingFormProps) {
           </div>
         )}
         <div className="flex flex-wrap gap-3">
-          <Link to="/app/staff/bookings" className={buttonStyles('primary')}>
+          <Link to={bookingsPath} className={buttonStyles('primary')}>
             {t('book.viewBookings')}
           </Link>
           <Button
@@ -179,14 +206,20 @@ export function BookingForm({ rooms, initialRoomId }: BookingFormProps) {
       <form onSubmit={onSubmit} noValidate className="space-y-5 rounded-2xl bg-white p-6 shadow-soft sm:p-8">
         {formError && <Alert tone="error">{t(formError)}</Alert>}
 
-        <SelectField label={t('book.room')} error={message(errors.roomId?.message)} {...register('roomId')}>
-          <option value="">{t('book.roomPlaceholder')}</option>
-          {rooms.map((room) => (
-            <option key={room.id} value={room.id}>
-              {room.name} - {room.building} ({room.capacity})
-            </option>
-          ))}
-        </SelectField>
+        {lockRoom ? (
+          <input type="hidden" {...register('roomId')} />
+        ) : (
+          <SelectField label={t('book.room')} error={message(errors.roomId?.message)} {...register('roomId')}>
+            <option value="">{t('book.roomPlaceholder')}</option>
+            {rooms.map((room) => (
+              <option key={room.id} value={room.id}>
+                {room.name} - {room.building} ({room.capacity})
+              </option>
+            ))}
+          </SelectField>
+        )}
+
+        <p className="text-xs text-slate-500">{t('book.limits').replace('{max}', maxLabel)}</p>
 
         <TextField label={t('book.date')} type="date" min={toDateInput(new Date())} error={message(errors.date?.message)} {...register('date')} />
 
@@ -196,12 +229,13 @@ export function BookingForm({ rooms, initialRoomId }: BookingFormProps) {
         </div>
 
         <TextField
-          label={t('book.purpose')}
+          label={rules.purposeRequired ? t('book.purpose') : t('book.purposeOptional')}
           placeholder={t('book.purposePlaceholder')}
           error={message(errors.purpose?.message)}
           {...register('purpose')}
         />
 
+        {rules.allowRecurring && (
         <div className="rounded-xl bg-navy-50 p-4">
           <label className="flex cursor-pointer items-center gap-3 text-sm font-medium text-navy-900">
             <input type="checkbox" className="h-4 w-4 rounded border-slate-300 accent-primary-600" {...register('repeat')} />
@@ -221,6 +255,7 @@ export function BookingForm({ rooms, initialRoomId }: BookingFormProps) {
             </div>
           )}
         </div>
+        )}
 
         <Button type="submit" size="lg" className="w-full" disabled={mutation.isPending}>
           <CalendarCheck2 className="h-4 w-4" aria-hidden="true" />
