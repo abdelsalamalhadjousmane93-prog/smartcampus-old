@@ -1,3 +1,4 @@
+import { forwardRef } from 'react'
 import type { ButtonHTMLAttributes } from 'react'
 import { buttonStyles } from './buttonStyles'
 import type { ButtonSize, ButtonVariant } from './buttonStyles'
@@ -7,6 +8,9 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: ButtonSize
 }
 
-export function Button({ variant = 'primary', size = 'md', className, type = 'button', ...rest }: ButtonProps) {
-  return <button type={type} className={buttonStyles(variant, size, className)} {...rest} />
-}
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  { variant = 'primary', size = 'md', className, type = 'button', ...rest },
+  ref,
+) {
+  return <button ref={ref} type={type} className={buttonStyles(variant, size, className)} {...rest} />
+})

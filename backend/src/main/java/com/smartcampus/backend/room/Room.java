@@ -11,6 +11,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.BatchSize;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -45,6 +46,7 @@ public class Room {
     private boolean active = true;
 
     @ManyToMany
+    @BatchSize(size = 50)
     @JoinTable(
             name = "room_equipment",
             joinColumns = @JoinColumn(name = "room_id"),

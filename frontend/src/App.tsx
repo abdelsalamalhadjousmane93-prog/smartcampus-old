@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { AppLayout } from './components/layout/AppLayout'
 import { PublicLayout } from './components/layout/PublicLayout'
@@ -10,30 +11,45 @@ import HomePage from './pages/public/HomePage'
 import NotFoundPage from './pages/public/NotFoundPage'
 import PrivacyPolicyPage from './pages/public/PrivacyPolicyPage'
 import TermsPage from './pages/public/TermsPage'
+import { LoadingState } from './components/ui/StateMessages'
 import { GuestRoute } from './routes/GuestRoute'
 import { ProtectedRoute } from './routes/ProtectedRoute'
 
+// Pages of the authenticated spaces are loaded on demand to keep the public bundle small.
+const StaffRoomsPage = lazy(() => import('./pages/staff/StaffRoomsPage'))
+const StaffBookPage = lazy(() => import('./pages/staff/StaffBookPage'))
+const StaffSchedulePage = lazy(() => import('./pages/staff/StaffSchedulePage'))
+const StaffBookingsPage = lazy(() => import('./pages/staff/StaffBookingsPage'))
+
 export default function App() {
   return (
-    <Routes>
-      <Route element={<PublicLayout />}>
-        <Route index element={<HomePage />} />
-        <Route path="about" element={<AboutPage />} />
-        <Route path="contact" element={<ContactPage />} />
-        <Route path="privacy-policy" element={<PrivacyPolicyPage />} />
-        <Route path="terms" element={<TermsPage />} />
-        <Route element={<GuestRoute />}>
-          <Route path="login" element={<LoginPage />} />
-          <Route path="register" element={<RegisterPage />} />
+    <Suspense fallback={<LoadingState />}>
+      <Routes>
+        <Route element={<PublicLayout />}>
+          <Route index element={<HomePage />} />
+          <Route path="about" element={<AboutPage />} />
+          <Route path="contact" element={<ContactPage />} />
+          <Route path="privacy-policy" element={<PrivacyPolicyPage />} />
+          <Route path="terms" element={<TermsPage />} />
+          <Route element={<GuestRoute />}>
+            <Route path="login" element={<LoginPage />} />
+            <Route path="register" element={<RegisterPage />} />
+          </Route>
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
-        <Route path="*" element={<NotFoundPage />} />
-      </Route>
 
-      <Route element={<ProtectedRoute />}>
-        <Route element={<AppLayout />}>
-          <Route path="app" element={<DashboardPage />} />
+        <Route element={<ProtectedRoute />}>
+          <Route element={<AppLayout />}>
+            <Route path="app" element={<DashboardPage />} />
+            <Route element={<ProtectedRoute roles={['STAFF', 'ADMIN']} />}>
+              <Route path="app/staff/rooms" element={<StaffRoomsPage />} />
+              <Route path="app/staff/book" element={<StaffBookPage />} />
+              <Route path="app/staff/schedule" element={<StaffSchedulePage />} />
+              <Route path="app/staff/bookings" element={<StaffBookingsPage />} />
+            </Route>
+          </Route>
         </Route>
-      </Route>
-    </Routes>
+      </Routes>
+    </Suspense>
   )
 }
