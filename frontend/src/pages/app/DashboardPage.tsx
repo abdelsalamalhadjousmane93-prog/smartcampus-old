@@ -2,11 +2,27 @@ import { ArrowRight, Hammer } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { navigationFor } from '../../components/layout/navigation'
 import { useAuth } from '../../context/useAuth'
+import { lazy, Suspense } from 'react'
+import { LoadingState } from '../../components/ui/StateMessages'
 import { usePageTitle } from '../../hooks/usePageTitle'
 import type { TranslationKey } from '../../i18n/en'
 import { useI18n } from '../../i18n/useI18n'
 
+const AdminDashboardPage = lazy(() => import('../admin/AdminDashboardPage'))
+
 export default function DashboardPage() {
+  const { user: current } = useAuth()
+  if (current?.role === 'ADMIN') {
+    return (
+      <Suspense fallback={<LoadingState />}>
+        <AdminDashboardPage />
+      </Suspense>
+    )
+  }
+  return <UserDashboard />
+}
+
+function UserDashboard() {
   usePageTitle('meta.dashboard')
   const { t } = useI18n()
   const { user } = useAuth()

@@ -68,3 +68,56 @@ export function signInAs(role: Role) {
     user: { id: 2, firstName: 'Staff', lastName: 'Demo', email: 'staff@usms.ac.ma', role, active: true },
   })
 }
+
+// ---- administrator space fixtures
+export function makeAdminRoom(overrides: Partial<import('../types/admin').AdminRoom> = {}): import('../types/admin').AdminRoom {
+  return {
+    id: 1,
+    name: 'Amphitheater 1',
+    building: 'Main Hall',
+    floor: 0,
+    capacity: 200,
+    type: 'AMPHITHEATER',
+    description: null,
+    active: true,
+    equipment: [{ id: 1, name: 'Projector' }],
+    upcomingBookings: 0,
+    ...overrides,
+  }
+}
+
+export function makeAdminUser(overrides: Partial<import('../types/admin').AdminUser> = {}): import('../types/admin').AdminUser {
+  return {
+    id: 5,
+    firstName: 'Sara',
+    lastName: 'Benali',
+    email: 'sara@usms.ac.ma',
+    role: 'STUDENT',
+    active: true,
+    locked: false,
+    failedAttempts: 0,
+    createdAt: new Date().toISOString(),
+    ...overrides,
+  }
+}
+
+export function makeAdminBooking(overrides: Partial<import('../types/admin').AdminBooking> = {}): import('../types/admin').AdminBooking {
+  const base = makeBooking()
+  return {
+    id: base.id,
+    roomId: base.roomId,
+    roomName: base.roomName,
+    building: base.building,
+    userId: base.userId,
+    bookerName: base.bookerName,
+    bookerEmail: 'staff@usms.ac.ma',
+    bookerRole: 'STAFF',
+    startTime: base.startTime,
+    endTime: base.endTime,
+    purpose: base.purpose,
+    status: 'CONFIRMED',
+    cancelReason: null,
+    createdAt: base.createdAt,
+    ...overrides,
+  }
+}

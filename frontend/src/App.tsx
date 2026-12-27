@@ -20,6 +20,12 @@ const StaffRoomsPage = lazy(() => import('./pages/staff/StaffRoomsPage'))
 const StaffBookPage = lazy(() => import('./pages/staff/StaffBookPage'))
 const StaffSchedulePage = lazy(() => import('./pages/staff/StaffSchedulePage'))
 const StaffBookingsPage = lazy(() => import('./pages/staff/StaffBookingsPage'))
+const AdminRoomsPage = lazy(() => import('./pages/admin/AdminRoomsPage'))
+const AdminEquipmentPage = lazy(() => import('./pages/admin/AdminEquipmentPage'))
+const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage'))
+const AdminBookingsPage = lazy(() => import('./pages/admin/AdminBookingsPage'))
+const AdminSecurityPage = lazy(() => import('./pages/admin/AdminSecurityPage'))
+const AdminOccupancyPage = lazy(() => import('./pages/admin/AdminOccupancyPage'))
 
 export default function App() {
   return (
@@ -46,6 +52,14 @@ export default function App() {
               <Route path="app/staff/book" element={<StaffBookPage />} />
               <Route path="app/staff/schedule" element={<StaffSchedulePage />} />
               <Route path="app/staff/bookings" element={<StaffBookingsPage />} />
+            </Route>
+            <Route element={<ProtectedRoute roles={['ADMIN']} />}>
+              <Route path="app/admin/rooms" element={<AdminRoomsPage />} />
+              <Route path="app/admin/equipment" element={<AdminEquipmentPage />} />
+              <Route path="app/admin/users" element={<AdminUsersPage />} />
+              <Route path="app/admin/bookings" element={<AdminBookingsPage />} />
+              <Route path="app/admin/occupancy" element={<AdminOccupancyPage />} />
+              <Route path="app/admin/security" element={<AdminSecurityPage />} />
             </Route>
           </Route>
         </Route>
