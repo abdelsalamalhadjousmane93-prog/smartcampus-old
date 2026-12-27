@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import org.springframework.test.util.ReflectionTestUtils;
 
-/** Shared fixtures of the booking tests. "Now" is Monday 21 December 2026, 09:00 in Casablanca (08:00 UTC). */
 final class BookingTestData {
 
     static final ZoneId ZONE = ZoneId.of("Africa/Casablanca");

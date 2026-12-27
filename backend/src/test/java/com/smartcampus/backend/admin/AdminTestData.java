@@ -13,7 +13,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import org.springframework.test.util.ReflectionTestUtils;
 
-/** Fixtures of the admin tests. "Now" is Monday 21 December 2026, 09:00 in Casablanca. */
+
 final class AdminTestData {
 
     static final ZoneId ZONE = ZoneId.of("Africa/Casablanca");
