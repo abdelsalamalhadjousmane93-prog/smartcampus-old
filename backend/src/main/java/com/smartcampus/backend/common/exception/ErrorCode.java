@@ -2,6 +2,10 @@ package com.smartcampus.backend.common.exception;
 
 import org.springframework.http.HttpStatus;
 
+/**
+ * Stable, machine-readable error codes returned by the API.
+ * The frontend maps each code to a localized message.
+ */
 public enum ErrorCode {
 
     VALIDATION_ERROR(HttpStatus.BAD_REQUEST, "Request validation failed"),
@@ -23,6 +27,14 @@ public enum ErrorCode {
     ROOM_TYPE_NOT_ALLOWED(HttpStatus.UNPROCESSABLE_ENTITY, "Your role cannot book this type of room"),
     ROOM_INACTIVE(HttpStatus.UNPROCESSABLE_ENTITY, "This room is not available for booking"),
     PURPOSE_REQUIRED(HttpStatus.UNPROCESSABLE_ENTITY, "A purpose or course name is required"),
+    ROOM_ALREADY_EXISTS(HttpStatus.CONFLICT, "A room with this name already exists in this building"),
+    ROOM_HAS_FUTURE_BOOKINGS(HttpStatus.CONFLICT, "This room still has upcoming bookings"),
+    EQUIPMENT_ALREADY_EXISTS(HttpStatus.CONFLICT, "This equipment already exists"),
+    EQUIPMENT_IN_USE(HttpStatus.CONFLICT, "This equipment is still assigned to rooms"),
+    CANNOT_MODIFY_SELF(HttpStatus.CONFLICT, "You cannot change your own role or status"),
+    LAST_ADMIN_PROTECTED(HttpStatus.CONFLICT, "The last active administrator cannot be removed"),
+    BOOKING_ALREADY_ENDED(HttpStatus.CONFLICT, "This booking has already ended"),
+    INVALID_PERIOD(HttpStatus.BAD_REQUEST, "The requested period is invalid"),
     DATA_CONFLICT(HttpStatus.CONFLICT, "The operation conflicts with existing data"),
     ACCOUNT_LOCKED(HttpStatus.LOCKED, "Account temporarily locked"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected server error");

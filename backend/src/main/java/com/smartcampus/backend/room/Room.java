@@ -102,6 +102,21 @@ public class Room {
         this.active = active;
     }
 
+    /** Replaces every editable attribute (used by the administration space). */
+    public void update(String name, String building, int floor, int capacity, RoomType type, String description) {
+        this.name = name;
+        this.building = building;
+        this.floor = floor;
+        this.capacity = capacity;
+        this.type = type;
+        this.description = description;
+    }
+
+    public void replaceEquipment(Set<Equipment> newEquipment) {
+        this.equipment.clear();
+        this.equipment.addAll(newEquipment);
+    }
+
     public Set<Equipment> getEquipment() {
         return equipment;
     }
