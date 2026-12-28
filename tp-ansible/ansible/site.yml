@@ -2,45 +2,5 @@
 - name: Configurer les serveurs web SmartCampus
   hosts: web
   become: true
-  tasks:
-    - name: Installer Nginx
-      ansible.builtin.apt:
-        name: nginx
-        state: present
-        update_cache: true
-
-    - name: Démarrer Nginx
-      ansible.builtin.service:
-        name: nginx
-        state: started
-
-    - name: Créer le dossier du site
-      ansible.builtin.file:
-        path: "/var/www/{{ app_name }}"
-        state: directory
-        mode: "0755"
-
-    - name: Déployer la page d'accueil
-      ansible.builtin.template:
-        src: templates/index.html.j2
-        dest: "/var/www/{{ app_name }}/index.html"
-        mode: "0644"
-
-    - name: Désactiver le site par défaut
-      ansible.builtin.file:
-        path: /etc/nginx/sites-enabled/default
-        state: absent
-      notify: Recharger Nginx
-
-    - name: Déployer la configuration du site
-      ansible.builtin.template:
-        src: templates/smartcampus.conf.j2
-        dest: /etc/nginx/sites-enabled/smartcampus.conf
-        mode: "0644"
-      notify: Recharger Nginx
-
-  handlers:
-    - name: Recharger Nginx
-      ansible.builtin.service:
-        name: nginx
-        state: reloaded
+  roles:
+    - nginx
