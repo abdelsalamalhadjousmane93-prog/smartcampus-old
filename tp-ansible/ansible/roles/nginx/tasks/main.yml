@@ -34,3 +34,16 @@
     dest: /etc/nginx/sites-enabled/smartcampus.conf
     mode: "0644"
   notify: Recharger Nginx
+
+- name: Créer le dossier de configuration de l'application
+  ansible.builtin.file:
+    path: /etc/smartcampus
+    state: directory
+    mode: "0750"
+
+- name: Déployer le fichier de secrets de l'application
+  ansible.builtin.template:
+    src: app.env.j2
+    dest: /etc/smartcampus/app.env
+    mode: "0600"
+  no_log: true
